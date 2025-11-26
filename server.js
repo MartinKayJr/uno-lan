@@ -111,7 +111,8 @@ function updateGame(msg = "", type = "info") {
         io.to(p.id).emit('gameState', {
             ...publicState,
             myHand: p.hand,
-            isMyTurn: p.id === players[turnIndex].id
+            isMyTurn: p.id === players[turnIndex].id,
+            isHost: p.id === hostId
         });
     });
 }
@@ -353,6 +354,15 @@ io.on('connection', (socket) => {
 
             updateGame();
         }
+    });
+
+    // 触发广告
+    socket.on('triggerAd', () => {
+        // 只有房主可以触发
+        if (socket.id !== hostId) return;
+
+        // 广播所有玩家跳转
+        io.emit('adRedirect', 'https://www.baidu.com');
     });
 
     socket.on('disconnect', () => {

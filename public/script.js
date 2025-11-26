@@ -76,14 +76,108 @@ socket.on('gameState', (state) => {
     });
 
     // 6. 渲染我的手牌
+    renderMyHand(state.myHand);
+});
+
+// 渲染手牌（检测新牌并添加动画）
+let previousHandSize = 0;
+function renderMyHand(newHand) {
     const handDiv = document.getElementById('my-hand');
+    const currentHandSize = handDiv.children.length;
+
+    // 检测是否有新牌加入
+    const cardsAdded = newHand.length - previousHandSize;
+
+    if (cardsAdded > 0 && previousHandSize > 0) {
+        // 有新牌加入，添加飞入动画
+        animateCardsReceived(cardsAdded, () => {
+            renderHandStatic(newHand, true); // 高亮新牌
+        });
+    } else {
+        // 没有新牌或初始状态，直接渲染
+        renderHandStatic(newHand, false);
+    }
+
+    previousHandSize = newHand.length;
+}
+
+// 静态渲染手牌
+function renderHandStatic(hand, highlightNew = false) {
+    const handDiv = document.getElementById('my-hand');
+    const oldCount = handDiv.children.length;
     handDiv.innerHTML = '';
-    state.myHand.forEach((card, idx) => {
+
+    hand.forEach((card, idx) => {
         const el = createCardEl(card);
         el.onclick = () => tryPlay(idx, card);
+
+        // 新牌添加弹跳入场动画
+        if (highlightNew && idx >= oldCount) {
+            el.classList.add('card-new');
+            setTimeout(() => el.classList.remove('card-new'), 500);
+        }
+
         handDiv.appendChild(el);
     });
-});
+}
+
+// 动画：牌从摸牌堆飞到手牌
+let lastMessageWasBananaTrap = false;
+
+function animateCardsReceived(count, callback) {
+    const drawPile = document.getElementById('draw-pile');
+    const handContainer = document.getElementById('my-hand-container');
+
+    if (!drawPile || !handContainer) {
+        callback();
+        return;
+    }
+
+    const drawRect = drawPile.getBoundingClientRect();
+    const handRect = handContainer.getBoundingClientRect();
+
+    // 检测是否是香蕉陷阱（罚牌4张）或+2/+4罚牌
+    const isPenalty = count >= 2;
+    const cardClass = isPenalty ? 'card back card-flying card-penalty' : 'card back card-flying';
+
+    // 创建临时动画牌
+    for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+            const tempCard = document.createElement('div');
+            tempCard.className = cardClass;
+            tempCard.style.position = 'fixed';
+            tempCard.style.left = drawRect.left + 'px';
+            tempCard.style.top = drawRect.top + 'px';
+            tempCard.style.zIndex = '1000';
+            document.body.appendChild(tempCard);
+
+            // 罚牌效果：摇晃并变红
+            if (isPenalty) {
+                tempCard.style.border = '3px solid #e74c3c';
+                tempCard.style.boxShadow = '0 0 20px rgba(231, 76, 60, 0.8)';
+            }
+
+            // 触发动画
+            setTimeout(() => {
+                const duration = isPenalty ? 0.7 : 0.6;
+                const rotation = isPenalty ? 1080 : 720; // 罚牌转得更多
+                tempCard.style.transition = `all ${duration}s cubic-bezier(0.34, 1.56, 0.64, 1)`;
+                tempCard.style.left = handRect.left + handRect.width / 2 - 40 + (Math.random() - 0.5) * 50 + 'px';
+                tempCard.style.top = handRect.top + handRect.height / 2 - 60 + (Math.random() - 0.5) * 30 + 'px';
+                tempCard.style.transform = `rotate(${rotation}deg) scale(0.8)`;
+                tempCard.style.opacity = '0';
+            }, 10);
+
+            // 动画结束后移除临时牌并更新手牌
+            setTimeout(() => {
+                tempCard.remove();
+                if (i === count - 1) {
+                    callback();
+                }
+            }, isPenalty ? 750 : 650);
+        }, i * (isPenalty ? 120 : 150)); // 罚牌飞得更快
+    }
+}
 
 socket.on('gameOver', (winner) => {
     alert(`🎉 游戏结束！获胜者是: ${winner}`);
@@ -192,3 +286,13 @@ function pickColor(c) {
 function drawCard() {
     socket.emit('drawCard');
 }
+
+// 触发广告
+function triggerAd() {
+    socket.emit('triggerAd');
+}
+
+// 监听广告跳转
+socket.on('adRedirect', (url) => {
+    window.location.href = url;
+});

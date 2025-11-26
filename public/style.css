@@ -172,3 +172,69 @@ body:not(.my-turn) .draw-button { opacity: 0.5; pointer-events: none; filter: gr
 
 /* Toast */
 #toast { position: fixed; top: 10%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 20px; display: none; z-index: 1000; font-size: 14px; }
+
+/* 广告按钮 */
+.ad-button {
+    position: absolute;
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0;
+    font-size: 32px;
+    font-weight: 900;
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.3s;
+    letter-spacing: 2px;
+}
+
+.ad-button:hover {
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 4px;
+}
+
+/* 飞牌动画 */
+.card-flying {
+    pointer-events: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6) !important;
+    will-change: transform, left, top, opacity;
+}
+
+/* 罚牌特效 */
+.card-penalty {
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px) rotate(-5deg); }
+    75% { transform: translateX(5px) rotate(5deg); }
+}
+
+/* 新牌入手动画 */
+@keyframes cardSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.5);
+        filter: brightness(2);
+    }
+    50% {
+        filter: brightness(1.5);
+    }
+    60% {
+        transform: translateY(5px) scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+    }
+}
+
+.card-new {
+    animation: cardSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 20px rgba(241, 196, 15, 0.6) !important;
+}
