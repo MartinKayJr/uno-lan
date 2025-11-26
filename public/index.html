@@ -36,15 +36,16 @@
     <div id="opponents-container"></div>
 
     <div class="table-center">
-        <div class="card back" onclick="drawCard()">
-            <div class="logo">UNO</div>
-            <div class="draw-hint">摸牌</div>
-        </div>
+        <div id="draw-pile"></div>
         <div id="discard-area"></div>
     </div>
 
     <div id="my-hand-container">
         <div id="my-hand"></div>
+        <button id="draw-btn" class="draw-button" onclick="drawCard()">
+            <div>摸牌</div>
+            <div style="font-size: 12px; opacity: 0.8;">DRAW</div>
+        </button>
     </div>
 </div>
 
@@ -73,6 +74,9 @@
             <li><b>万能牌 (黑色)：</b>
                 <br>🌈 <b>变色</b>: 可在任意颜色出牌，并指定下一轮颜色。
                 <br>🔥 <b>+4</b>: 变色 + 下家罚摸4张 + 跳过。
+            </li>
+            <li><b>道具牌：</b>
+                <br>🍌 <b>香蕉陷阱</b>: 正面朝上放入摸牌堆，摸到者罚摸3张牌（共4张）！
             </li>
             <li><b>胜利条件：</b>打光手中所有牌即获胜！剩一张时会自动喊UNO。</li>
         </ul>

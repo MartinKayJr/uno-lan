@@ -58,10 +58,13 @@ socket.on('gameState', (state) => {
 
     if (state.msg.text) showToast(state.msg.text);
 
-    // 3. 渲染弃牌堆 (Visual Stack)
+    // 3. 渲染摸牌堆
+    renderDrawPile(state.drawPile);
+
+    // 4. 渲染弃牌堆 (Visual Stack)
     renderDiscardPile(state.pile);
 
-    // 4. 渲染对手
+    // 5. 渲染对手
     const oppContainer = document.getElementById('opponents-container');
     oppContainer.innerHTML = '';
     state.players.forEach(p => {
@@ -72,7 +75,7 @@ socket.on('gameState', (state) => {
         oppContainer.appendChild(div);
     });
 
-    // 5. 渲染我的手牌
+    // 6. 渲染我的手牌
     const handDiv = document.getElementById('my-hand');
     handDiv.innerHTML = '';
     state.myHand.forEach((card, idx) => {
@@ -88,6 +91,43 @@ socket.on('gameOver', (winner) => {
 });
 
 // --- 游戏操作 ---
+
+function renderDrawPile(drawPile) {
+    const container = document.getElementById('draw-pile');
+    container.innerHTML = '';
+
+    if (!drawPile || drawPile.length === 0) return;
+
+    // 渲染所有牌（从底部到顶部），3D侧面视图
+    drawPile.forEach((item, index) => {
+        let el;
+
+        if (item.isUsedBanana) {
+            // 被使用的香蕉牌正面朝上，显示香蕉图标
+            el = document.createElement('div');
+            el.className = 'card draw-pile-card';
+            el.setAttribute('data-c', 'banana');
+            el.innerHTML = '<span>🍌</span>';
+        } else {
+            // 普通牌或未使用的香蕉牌，都背面朝下
+            el = document.createElement('div');
+            el.className = 'card back draw-pile-card';
+        }
+
+        // 等轴测视图：牌是垂直的，但视角让我们能看到顶、前、右三面
+        // 使用标准等轴测角度
+        const offsetZ = index * 3.5; // Z轴厚度堆叠，增加间距让轮廓清晰
+
+        el.style.transform = `
+            rotateX(30deg)
+            rotateY(-45deg)
+            translateZ(${offsetZ}px)
+        `;
+        el.style.zIndex = index;
+
+        container.appendChild(el);
+    });
+}
 
 function renderDiscardPile(pileData) {
     const container = document.getElementById('discard-area');
@@ -107,7 +147,13 @@ function renderDiscardPile(pileData) {
 function createCardEl(card) {
     const el = document.createElement('div');
     el.className = 'card';
-    el.setAttribute('data-c', card.color);
+
+    // 香蕉牌使用特殊颜色
+    if (card.value === 'banana') {
+        el.setAttribute('data-c', 'banana');
+    } else {
+        el.setAttribute('data-c', card.color);
+    }
 
     let display = card.value;
     if (card.value === 'skip') display = '🚫';
@@ -115,6 +161,7 @@ function createCardEl(card) {
     if (card.value === '+2') display = '+2';
     if (card.value === 'wild') display = '🌈';
     if (card.value === '+4') display = '+4';
+    if (card.value === 'banana') display = '🍌';
 
     el.innerHTML = `<span>${display}</span>`;
     return el;
