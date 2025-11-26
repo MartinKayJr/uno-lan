@@ -1,0 +1,68 @@
+:root {
+    --bg-color: #2c3e50;
+    --table-color: #34495e;
+}
+
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-color); color: white; margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background 0.5s; }
+
+/* 轮到我时的醒目效果 */
+body.my-turn {
+    box-shadow: inset 0 0 50px rgba(241, 196, 15, 0.5);
+    border: 5px solid #f1c40f;
+}
+
+/* 通用按钮与面板 */
+button { background: #e67e22; border: none; color: white; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+button:hover { transform: scale(1.05); filter: brightness(1.1); }
+.panel { background: white; color: #333; padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+/* 大厅 */
+#lobby-screen { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+.rule-btn { position: absolute; top: 20px; left: 20px; background: #95a5a6; }
+
+/* 游戏界面布局 */
+#game-screen { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; }
+#current-color-box { display: inline-block; width: 20px; height: 20px; border: 2px solid #fff; vertical-align: middle; }
+
+/* 对手区域 */
+#opponents-container { display: flex; justify-content: center; gap: 15px; padding: 10px; }
+.opponent { background: rgba(0,0,0,0.4); padding: 5px 15px; border-radius: 20px; text-align: center; opacity: 0.6; transition: 0.3s; }
+.opponent.active { opacity: 1; transform: scale(1.1); box-shadow: 0 0 15px #f1c40f; border: 2px solid #f1c40f; background: #d35400; }
+
+/* 中央牌桌 */
+.table-center { flex: 1; display: flex; justify-content: center; align-items: center; gap: 40px; position: relative; }
+#discard-area { width: 80px; height: 120px; position: relative; }
+
+/* 卡牌基础样式 */
+.card { width: 80px; height: 120px; background: white; border-radius: 8px; box-shadow: 2px 2px 10px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 28px; user-select: none; border: 3px solid white; position: relative; }
+.card.pile-card { position: absolute; top: 0; left: 0; transition: transform 0.3s; } /* 堆叠用 */
+.card.back { background: #2c3e50; border: 3px solid #ecf0f1; color: #ecf0f1; cursor: pointer; }
+.card.back:hover { transform: translateY(-5px); }
+.draw-hint { font-size: 12px; position: absolute; bottom: 10px; opacity: 0.7; font-weight: normal; }
+
+/* 卡牌颜色 */
+.card[data-c="red"] { background: #e74c3c; color: white; text-shadow: 1px 1px 0 #000; }
+.card[data-c="blue"] { background: #3498db; color: white; text-shadow: 1px 1px 0 #000; }
+.card[data-c="green"] { background: #2ecc71; color: white; text-shadow: 1px 1px 0 #000; }
+.card[data-c="yellow"] { background: #f1c40f; color: black; text-shadow: none; }
+.card[data-c="black"] { background: #333; color: white; border-color: gold; }
+
+/* 手牌区域 */
+#my-hand-container { overflow-x: auto; padding: 20px; background: rgba(0,0,0,0.2); min-height: 140px; }
+#my-hand { display: flex; justify-content: center; gap: -30px; width: max-content; margin: 0 auto; }
+#my-hand .card { margin-right: -20px; cursor: pointer; transition: transform 0.2s, margin 0.2s; }
+#my-hand .card:hover { transform: translateY(-20px); z-index: 100; margin-right: 0; }
+/* 非回合手牌变暗 */
+body:not(.my-turn) #my-hand { opacity: 0.6; pointer-events: none; filter: grayscale(0.3); }
+
+/* 弹窗 */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 999; justify-content: center; align-items: center; }
+.modal-content { background: white; color: #333; padding: 20px; border-radius: 10px; max-width: 400px; text-align: left; }
+.color-options { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+.c-btn { width: 60px; height: 60px; border-radius: 50%; cursor: pointer; border: 4px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+.c-btn:hover { transform: scale(1.1); }
+.red { background: #e74c3c; } .blue { background: #3498db; } .green { background: #2ecc71; } .yellow { background: #f1c40f; }
+
+/* Toast */
+#toast { position: fixed; top: 10%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 20px; display: none; z-index: 1000; font-size: 14px; }
